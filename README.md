@@ -69,8 +69,8 @@ Open:
 ## Screenshots:
 
 ## Main Screen:
-[![Video Preview](img/1.png)](img/ScreenRecording.mov)
-_Click the image to open the video demonstration._
+![Main Screen](/img/2.png)
+
 
 ## Rules Fired:
 ![Rules Fired](/img/2.png)
@@ -80,4 +80,8 @@ _Click the image to open the video demonstration._
 
 ## Transaction Details:
 ![Transaction Details](/img/4.png)
+
+## Video Description:
+
+https://github.com/user-attachments/assets/84ff0226-a9cb-4c60-a4f7-ed301f0b5f5d
 
