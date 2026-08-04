@@ -1,0 +1,303 @@
+{
+  "info": {
+    "_postman_id": "8ea13531-57bf-41ab-9d3d-72d2f421a505",
+    "name": "Payments AI Decisioning Agent",
+    "description": "REST API walkthrough for the local payment-decisioning dashboard. Postman talks to FastAPI; the AI exception agent talks to the separate MCP server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "selected_row_id",
+      "value": ""
+    },
+    {
+      "key": "pending_row_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health and MCP tools",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('API is healthy', () => pm.expect(pm.response.code).to.eql(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('MCP server is reachable', () => pm.expect(body.mcp_status).to.eql('ok'));",
+                  "pm.test('MCP tools are visible', () => pm.expect(body.mcp_tools.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List MCP tools through REST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/mcp/tools",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "mcp",
+                "tools"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tools returned', () => pm.expect(pm.response.code).to.eql(200));",
+                  "const names = pm.response.json().map(tool => tool.name);",
+                  "pm.test('Human resolution is not an AI tool', () => pm.expect(names).not.to.include('resolve_human_review'));",
+                  "pm.test('Handoff tool exists', () => pm.expect(names).to.include('create_human_review'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Run the complete demo",
+      "item": [
+        {
+          "name": "Reset demo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/demo/reset",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "reset"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Four unevaluated rows seeded', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.length(4);",
+                  "  pm.expect(body.every(row => row.status === 'not_evaluated')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Run all four decisions",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/demo/run",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "run"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Demo completed', () => pm.expect(pm.response.code).to.eql(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Expected decision mix', () => {",
+                  "  pm.expect(body.summary.total).to.eql(4);",
+                  "  pm.expect(body.summary.approved).to.eql(2);",
+                  "  pm.expect(body.summary.denied).to.eql(1);",
+                  "  pm.expect(body.summary.under_investigation).to.eql(1);",
+                  "});",
+                  "const pending = body.transactions.find(row => row.status === 'under_investigation');",
+                  "const denied = body.transactions.find(row => row.status === 'denied');",
+                  "pm.collectionVariables.set('pending_row_id', pending.id);",
+                  "pm.collectionVariables.set('selected_row_id', denied.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List dashboard transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/transactions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Four summaries returned', () => pm.expect(pm.response.json()).to.have.length(4));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Inspect one AI decision",
+      "item": [
+        {
+          "name": "Get selected transaction details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/transactions/{{selected_row_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "{{selected_row_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Decision detail returned', () => pm.expect(pm.response.code).to.eql(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Stripe SDK calls recorded', () => pm.expect(body.stripe_snapshot.sdk_calls).to.have.length(4));",
+                  "pm.test('MCP tool calls recorded', () => pm.expect(body.decision.mcp_tool_calls).to.include('get_transaction_context'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Human review boundary",
+      "item": [
+        {
+          "name": "List pending reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/reviews/pending",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "pending"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('One pending review exists before resolution', () => pm.expect(pm.response.json()).to.have.length(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Human approves pending review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"approved\",\n  \"analyst\": \"beste.demo\",\n  \"note\": \"Customer completed additional verification.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/{{pending_row_id}}/resolve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "{{pending_row_id}}",
+                "resolve"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Human resolution accepted', () => pm.expect(pm.response.code).to.eql(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Final source is human analyst', () => pm.expect(body.decision.source).to.eql('human_analyst'));",
+                  "pm.test('Review is resolved', () => pm.expect(body.human_review.state).to.eql('resolved'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

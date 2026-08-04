@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payment Risk Exception AI Agent</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow"></div>
+        <h1>Payment Risk Exception AI Agent</h1>
+        <p>LLM-based payment risk exception adjudication prototype which uses Stripe payment data from Stripe Mock API</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="resetButton" class="button secondary">Reset</button>
+        <button id="runButton" class="button primary">Run decisioning flow</button>
+      </div>
+    </header>
+
+    <section class="summary-grid">
+      <div class="summary-card"><span>Total transactions</span><strong id="countTotal">0</strong></div>
+      <div class="summary-card approved"><span>Approved</span><strong id="countApproved">0</strong></div>
+      <div class="summary-card denied"><span>Denied</span><strong id="countDenied">0</strong></div>
+      <div class="summary-card review"><span>Human review</span><strong id="countReview">0</strong></div>
+    </section>
+
+    <section class="workspace">
+      <div class="list-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Transactions</h2>
+            <p>Click a transaction ID to inspect its Stripe data, merchant context, decision, and audit history.</p>
+          </div>
+          <div class="filters" id="filters">
+            <button data-filter="all" class="filter active">All</button>
+            <button data-filter="approved" class="filter">Approved</button>
+            <button data-filter="denied" class="filter">Denied</button>
+            <button data-filter="under_investigation" class="filter">Investigation</button>
+            <button data-filter="not_evaluated" class="filter">Not evaluated</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Transaction</th>
+                <th>Customer</th>
+                <th>Scenario</th>
+                <th>Amount</th>
+                <th>Decision</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="transactionRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="detail-panel" id="detailPanel">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">↗</div>
+          <h3>Select a transaction</h3>
+          <p>Stripe fields, merchant context, policy checks, AI reasoning, MCP tool calls, and human-review actions appear here.</p>
+        </div>
+        <div id="detailContent" hidden></div>
+      </aside>
+    </section>
+
+    <footer>
+      
+    </footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
