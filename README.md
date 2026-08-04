@@ -65,3 +65,19 @@ Open:
 - Clean transactions stay on deterministic policy; the model is called only for exceptions.
 - The MCP server allows context retrieval, AI decision persistence, and human-review creation.
 - Human-review resolution is intentionally absent from MCP. Only the analyst REST/dashboard path can resolve it.
+
+## Screenshots:
+
+## Main Screen:
+[![Video Preview](img/1.png)](img/ScreenRecording.mov)
+_Click the image to open the video demonstration._
+
+## Rules Fired:
+![Rules Fired](/img/2.png)
+
+## AI Explanation:
+![AI Explanation](/img/3.png)
+
+## Transaction Details:
+![Transaction Details](/img/4.png)
+
