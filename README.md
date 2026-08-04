@@ -81,7 +81,7 @@ Open:
 ## Transaction Details:
 ![Transaction Details](/img/4.png)
 
-## Video Description:
+## Video Preview:
 
 https://github.com/user-attachments/assets/84ff0226-a9cb-4c60-a4f7-ed301f0b5f5d
 
